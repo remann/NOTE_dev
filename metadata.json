@@ -1,0 +1,5 @@
+{
+  "name": "My Personal NotebookLM",
+  "description": "A personal research assistant that lets you upload documents and chat with them using Gemini RAG.",
+  "requestFramePermissions": []
+}

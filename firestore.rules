@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // - uid: string (required)
+    // - email: string (required)
+    // - displayName: string
+    // - createdAt: timestamp
+    //
+    // Collection: notebooks
+    // - userId: string (required)
+    // - title: string (required)
+    // - createdAt: timestamp
+    //
+    // Collection: notebooks/{notebookId}/sources
+    // - userId: string (required)
+    // - notebookId: string (required)
+    // - title: string (required)
+    // - content: string (required)
+    // - type: string (pdf/text)
+    // - createdAt: timestamp
+    //
+    // Collection: notebooks/{notebookId}/messages
+    // - notebookId: string (required)
+    // - role: string (user/model)
+    // - text: string (required)
+    // - createdAt: timestamp
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "smartraising@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    // Notebooks
+    match /notebooks/{notebookId} {
+      function isNotebookOwner() {
+        return isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      }
+      
+      allow read, update, delete: if isNotebookOwner() || isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+
+      // Sources within a notebook
+      match /sources/{sourceId} {
+        allow read, write: if isNotebookOwner() || isAdmin();
+      }
+
+      // Messages within a notebook
+      match /messages/{messageId} {
+        allow read, write: if isNotebookOwner() || isAdmin();
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "notebook": {
+      "title": "Notebook",
+      "description": "A collection of documents and chat history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title"]
+    },
+    "source": {
+      "title": "Source",
+      "description": "A document uploaded to a notebook",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "notebookId": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["pdf", "text"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notebookId", "userId", "title", "content"]
+    },
+    "chatMessage": {
+      "title": "Chat Message",
+      "description": "A message in a notebook chat",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "notebookId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notebookId", "role", "text"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User profiles"
+    },
+    "/notebooks/{notebookId}": {
+      "schema": "notebook",
+      "description": "Notebook metadata"
+    },
+    "/notebooks/{notebookId}/sources/{sourceId}": {
+      "schema": "source",
+      "description": "Documents within a notebook"
+    },
+    "/notebooks/{notebookId}/messages/{messageId}": {
+      "schema": "chatMessage",
+      "description": "Chat history for a notebook"
+    }
+  }
+}
